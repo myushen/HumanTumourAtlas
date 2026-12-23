@@ -526,6 +526,78 @@ job::job({
   
 })
 
+# =============================================================================
+# hta_2026.v0.3.0.parquet
+# =============================================================================
+# Harmonised cellNexus metadata only. Built from v0.2.0 by:
+#   - keeping the published harmonised columns and join keys
+#   - renaming nfeature_expressed_threshold to nfeature_expressed_thresh
+#   - dropping sanity_check_max_lt_10, sanity_check_min_lt_0, and
+#     sanity_check_rounding_error
+#   - keeping the existing combined column max_lt_10,min_lt_0,rounding_error
+# Original HTAN annotations remain in v0.2.0 and are queried separately.
+library(dplyr)
+library(duckdb)
+library(DBI)
+
+hta_v020_parquet <- "/vast/projects/cellxgene_curated/hta/hta_2026.v0.2.0.parquet"
+hta_v030_parquet <- "/vast/projects/cellxgene_curated/hta/hta_2026.v0.3.0.parquet"
+
+hta_v030_columns <- c(
+  "cell_id",
+  "sample_id",
+  "donor_id",
+  "feature_count",
+  "age_days",
+  "nFeature_expressed_in_sample",
+  "nCount_RNA",
+  "empty_droplet",
+  "cell_type_unified_ensemble",
+  "is_immune",
+  "subsets_Mito_percent",
+  "subsets_Ribo_percent",
+  "high_mitochondrion",
+  "high_ribosome",
+  "scDblFinder.class",
+  "file_id_cellNexus_single_cell",
+  "file_id_cellNexus_pseudobulk",
+  "count_upper_bound",
+  "nfeature_expressed_thresh",
+  "inferred_distribution",
+  "inversed_inferred_distribution",
+  "alive",
+  "cell_annotation_blueprint_singler",
+  "cell_annotation_monaco_singler",
+  "cell_annotation_azimuth_l2",
+  ".aggregated_cells",
+  "max_lt_10,min_lt_0,rounding_error",
+  "atlas_id"
+)
+
+hta_v030_drop_columns <- c(
+  "sanity_check_max_lt_10",
+  "sanity_check_min_lt_0",
+  "sanity_check_rounding_error"
+)
+
+con_v030 <- dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+hta_v020 <- tbl(con_v030, sql(glue("SELECT * FROM read_parquet('{hta_v020_parquet}')")))
+
+hta_v030 <- hta_v020 |>
+  dplyr::select(-dplyr::any_of(hta_v030_drop_columns)) |>
+  dplyr::rename(nfeature_expressed_thresh = nfeature_expressed_threshold) |>
+  dplyr::select(dplyr::all_of(hta_v030_columns))
+
+hta_v030_sql <- dbplyr::sql_render(hta_v030)
+DBI::dbExecute(
+  con_v030,
+  glue(
+    "COPY ({hta_v030_sql}) TO '{hta_v030_parquet}' ",
+    "(FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 15)"
+  )
+)
+DBI::dbDisconnect(con_v030, shutdown = TRUE)
+
 
 # Save counts, cpm, rank, sct
 library(targets)

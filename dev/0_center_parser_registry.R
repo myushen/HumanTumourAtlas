@@ -69,7 +69,7 @@
 # =============================================================================
 
 library(SingleCellExperiment)
-library(zellkonverter)
+library(anndataR)
 library(BiocParallel)
 library(dplyr)
 library(purrr)
@@ -187,7 +187,7 @@ strip_gene_version_suffix <- function(genes) {
 save_h5ad <- function(sample_id, sce, save_directory) {
   if (!dir.exists(save_directory)) dir.create(save_directory, recursive = TRUE)
   out <- file.path(save_directory, paste0(sample_id, ".h5ad"))
-  zellkonverter::writeH5AD(sce, file = out, compression = "gzip")
+  anndataR::write_h5ad(sce, path = out, compression = "gzip", mode = "w")
   message("saved: ", out)
   out
 }
@@ -388,7 +388,7 @@ build_bu_cell_index <- function(l4_csv_paths) {
 # -----------------------------------------------------------------------------
 parse_MSK <- function(h5ad_path, target_sample_ids, cell_index_df, map_id_path) {
   map_id <- read.csv(map_id_path)
-  data   <- zellkonverter::readH5AD(h5ad_path, reader = "R", use_hdf5 = TRUE)
+  data   <- anndataR::read_h5ad(h5ad_path, as = "SingleCellExperiment")
   
   if (!"patient" %in% colnames(as.data.frame(colData(data)))) return(NULL)
   

@@ -324,7 +324,8 @@ sample_metadata <- read.csv(
   na.strings = c("NA", ""),
   header     = TRUE
 ) |>
-  dplyr::select(where(~ !all(is.na(.))))
+  dplyr::select(where(~ !all(is.na(.)))) |>
+  as_tibble()
 
 donors_metadata <- read.csv(
   donors_meta_path,
@@ -332,7 +333,8 @@ donors_metadata <- read.csv(
   na.strings = c("NA", ""),
   header     = TRUE
 ) |>
-  dplyr::select(where(~ !all(is.na(.))))
+  dplyr::select(where(~ !all(is.na(.))))|>
+  as_tibble()
 
 # Join file → sample → donor
 sample_metadata <- file_metadata |>

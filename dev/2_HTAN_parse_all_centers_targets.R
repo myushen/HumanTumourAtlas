@@ -37,7 +37,7 @@ tar_script({
   library(tarchetypes)
   library(tidyverse)
   library(SingleCellExperiment)
-  library(zellkonverter)
+  library(anndataR)
   library(crew)
   library(crew.cluster)
   
@@ -242,7 +242,7 @@ tar_script({
         save_h5ad(unique(colData(htapp_sce)$sample_id), htapp_sce, OUTPUT_DIR)
       },
       pattern   = map(htapp_sce),
-      packages  = c("zellkonverter")
+      packages  = c("anndataR")
     ),
     
     # ══════════════════════════════════════════════════════════════════════
@@ -297,7 +297,7 @@ tar_script({
         save_h5ad(unique(colData(bu_sce)$sample_id), bu_sce, OUTPUT_DIR)
       },
       pattern  = map(bu_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     
     # ══════════════════════════════════════════════════════════════════════
@@ -315,7 +315,7 @@ tar_script({
           pull(full_path) |> unique()
 
         purrr::map_dfr(h5ad_files, ~ {
-          data <- zellkonverter::readH5AD(.x, reader = "R", use_hdf5 = TRUE)
+          data <- anndataR::read_h5ad(.x, as = "SingleCellExperiment")
           colData(data) |>
             as.data.frame() |>
             rownames_to_column(".cell") |>
@@ -329,7 +329,7 @@ tar_script({
             distinct(sample_id, full_path)
         })
       },
-      packages = c("dplyr", "purrr", "tidyr", "zellkonverter",
+      packages = c("dplyr", "purrr", "tidyr", "anndataR",
                    "SummarizedExperiment", "tibble", "tidySingleCellExperiment")
     ),
 
@@ -343,7 +343,7 @@ tar_script({
           pull(full_path) |> unique()
 
         purrr::map_dfr(h5ad_files, ~ {
-          data <- zellkonverter::readH5AD(.x, reader = "R", use_hdf5 = TRUE)
+          data <- anndataR::read_h5ad(.x, as = "SingleCellExperiment")
           colData(data) |>
             as.data.frame() |>
             rownames_to_column(".cell") |>
@@ -360,7 +360,7 @@ tar_script({
           ungroup() |>
           select(sample_id, full_path, .cell, cell_index)
       },
-      packages = c("dplyr", "purrr", "tidyr", "zellkonverter",
+      packages = c("dplyr", "purrr", "tidyr", "anndataR",
                    "SummarizedExperiment", "tibble", "tidySingleCellExperiment")
     ),
 
@@ -386,7 +386,7 @@ tar_script({
       pattern   = map(msk_metadata_grouped),
       iteration = "list",
       resources = tar_resources(crew = tar_resources_crew(controller = "elastic_10")),
-      packages  = c("SingleCellExperiment", "zellkonverter", "dplyr", "tidyr", "tibble", "tidySingleCellExperiment")
+      packages  = c("SingleCellExperiment", "anndataR", "dplyr", "tidyr", "tibble", "tidySingleCellExperiment")
     ),
 
     tar_target(
@@ -431,7 +431,7 @@ tar_script({
       save_h5ad(msk_sce_by_sample$sample_id[1], msk_sce_merged, OUTPUT_DIR),
       pattern  = map(msk_sce_by_sample, msk_sce_merged),
       resources = tar_resources(crew = tar_resources_crew(controller = "elastic_10")),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     )
     ,
 
@@ -481,7 +481,7 @@ tar_script({
         save_h5ad(unique(colData(ohsu_sce)$sample_id), ohsu_sce, OUTPUT_DIR)
       },
       pattern  = map(ohsu_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
 
     # ══════════════════════════════════════════════════════════════════════
@@ -540,7 +540,7 @@ tar_script({
         save_h5ad(unique(colData(wustl_sce)$sample_id), wustl_sce, OUTPUT_DIR)
       },
       pattern  = map(wustl_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     #
     # ══════════════════════════════════════════════════════════════════════
@@ -599,7 +599,7 @@ tar_script({
         save_h5ad(unique(colData(duke_l4_sce[[1]])$sample_id), duke_l4_sce[[1]], OUTPUT_DIR)
       },
       pattern = map(duke_l4_sce),
-      packages = c("zellkonverter", "purrr")
+      packages = c("anndataR", "purrr")
     ),
 
     # ── L3-only fallback: samples in L3 metadata absent from the L4 RDS ──
@@ -643,7 +643,7 @@ tar_script({
         save_h5ad(unique(colData(duke_l3_sce)$sample_id), duke_l3_sce, OUTPUT_DIR)
       },
       pattern  = map(duke_l3_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     #
     # ══════════════════════════════════════════════════════════════════════
@@ -692,7 +692,7 @@ tar_script({
         save_h5ad(unique(colData(dfci_sce)$sample_id), dfci_sce, OUTPUT_DIR)
       },
       pattern  = map(dfci_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     # ══════════════════════════════════════════════════════════════════════
     # HTAN CHOP  (HTA4) — L4 per-sample RDS (NBL) + L3 MTX fallback (ped-glioma)
@@ -796,7 +796,7 @@ tar_script({
         save_h5ad(unique(colData(chop_l4_sce)$sample_id), chop_l4_sce, OUTPUT_DIR)
       },
       pattern  = map(chop_l4_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     
     # ── L3 fallback: samples absent from per-sample L4 RDS ───────────────
@@ -847,7 +847,7 @@ tar_script({
         save_h5ad(unique(colData(chop_l3_sce)$sample_id), chop_l3_sce, OUTPUT_DIR)
       },
       pattern  = map(chop_l3_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     # ══════════════════════════════════════════════════════════════════════
     # HTAN Stanford  (HTA10) — L3 MTX triplet, no L4  [Colon NOS]
@@ -915,7 +915,7 @@ tar_script({
         save_h5ad(unique(colData(stanford_sce)$sample_id), stanford_sce, OUTPUT_DIR)
       },
       pattern  = map(stanford_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     
     # ══════════════════════════════════════════════════════════════════════
@@ -981,7 +981,7 @@ tar_script({
                   vanderbilt_csv_sce, OUTPUT_DIR)
       },
       pattern  = map(vanderbilt_csv_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     ),
     
     # ── P9142 MTX: 2 single-biospecimen samples, parsed like Stanford ────
@@ -1046,7 +1046,7 @@ tar_script({
                   vanderbilt_mtx_sce, OUTPUT_DIR)
       },
       pattern  = map(vanderbilt_mtx_sce),
-      packages = c("zellkonverter")
+      packages = c("anndataR")
     )
     
   )
@@ -1062,7 +1062,7 @@ job::job({
   )
 })
 
-tar_workspace(vanderbilt_csv_sce_8843e4ca6708c8b3, store = store, script   = paste0(store, "_target_script.R"))
+#tar_workspace(vanderbilt_csv_sce_8843e4ca6708c8b3, store = store, script   = paste0(store, "_target_script.R"))
 tar_progress_branches(store = store) |> mutate(pending = branches - skipped - completed) |>
   print(n=50)
 
